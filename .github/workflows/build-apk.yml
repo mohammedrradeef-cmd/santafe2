@@ -4,7 +4,8 @@ name: Build SantaFe Mirror APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
 
 jobs:
   build:
@@ -18,26 +19,27 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: '17'
 
       - name: Set up Android SDK
-        uses:uses: android-actions/setup-android@v4
-with:
-  packages: platform-tools
+        uses: android-actions/setup-android@v4
 
-      - name: Install SDK
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Install SDK packages
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
       - name: Set up Gradle
-        uses:uses: android-actions/setup-android@v4
-with:
-  packages: platform-tools
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
 
       - name: Build APK
-        run: gradle -p SantaFeMirror-v0.1-GitHubBuild :app:assembleDebug
+        working-directory: SantaFeMirror-v0.1-GitHubBuild
+        run: gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: SantaFe-Mirror-APK
-          path: SantaFeMirror-v0.1-GitHubBuild/app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/debug/app-debug.apk
