@@ -23,6 +23,19 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+
+    // Android packaging doesn't use Java multi-release JAR metadata.
+    // Bouncy Castle modules can contain duplicate META-INF/versions entries.
+    packaging {
+        resources {
+            excludes += setOf(
+                "META-INF/versions/**",
+                "META-INF/DEPENDENCIES",
+                "META-INF/LICENSE*",
+                "META-INF/NOTICE*"
+            )
+        }
+    }
 }
 
 dependencies {
